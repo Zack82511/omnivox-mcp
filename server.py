@@ -257,7 +257,17 @@ async def notes(cours: str | None = None) -> str:
 # ---------- Documents ----------
 
 async def course_docs(p, cours: str):
-    await follow(p, re.escape(cours))
+    # Cherche dans toute la ligne (nom + code) ; le nom exact passe avant (« Calcul différentiel » ≠ « Activité … en calcul différentiel »)
+    titre = await p.evaluate("""q => {
+        const n = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+        q = n(q);
+        const rows = [...document.querySelectorAll('tr')].filter(r => !r.querySelector('tr') && r.querySelector('a') && n(r.innerText).includes(q));
+        const exact = r => n(r.querySelector('a').innerText) === q ? 0 : 1;
+        rows.sort((a, b) => exact(a) - exact(b) || a.innerText.length - b.innerText.length);
+        return rows.length ? rows[0].querySelector('a').innerText.trim() : null; }""", cours)
+    if not titre:
+        raise ValueError(f"Cours introuvable : {cours}. Cours disponibles :\n" + await body_text(p))
+    await follow(p, r"^\s*" + re.escape(titre) + r"\s*$")
     return p.locator("a.lblTitreDocumentDansListe")
 
 
