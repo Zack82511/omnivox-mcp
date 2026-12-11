@@ -65,6 +65,12 @@ simple, avec des phrases courtes.
 Changer ses identifiants plus tard : relancer l'étape 3. Les données sont dans `~/.omnivox-mcp/`
 (config, cookies et « appareil de confiance » Omnivox) ; ne supprime pas ce dossier sans le demander.
 
+## Mise à jour (si l'utilisateur demande de mettre l'outil à jour)
+
+Dans `<DOSSIER>` : `git pull`, puis `.venv/bin/python -m pip install -r requirements.txt`. Dis ensuite à
+l'utilisateur : « C'est à jour ! Ouvre une nouvelle conversation (ou redémarre l'application) pour en profiter. »
+Ses identifiants et sa connexion Omnivox sont gardés.
+
 ## Règles d'utilisation (à suivre à chaque fois)
 
 - **Documents de cours.** Pour répondre à une question, le texte suffit. Si l'utilisateur veut que tu lui
