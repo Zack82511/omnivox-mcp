@@ -1,12 +1,15 @@
 """Serveur MCP local Omnivox (individuel) : Mio, notes, documents, évènements, horaires, via un navigateur
 automatisé. Configuration : python configurer.py"""
 import asyncio
+import base64
 import io
 import json
 import os
 import re
+from urllib.parse import quote, unquote
 
 from mcp.server import MCPServer
+from mcp.types import BlobResourceContents, ContentBlock, EmbeddedResource, TextContent
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
 
@@ -293,8 +296,10 @@ async def documents(cours: str | None = None) -> str | list[dict]:
 
 
 @mcp.tool()
-async def document_lire(cours: str, no: int) -> str:
-    """Récupère le document n° `no` (voir documents(cours)) et renvoie son texte (PDF) ou ses infos."""
+async def document_lire(cours: str, no: int, fichier: bool = False) -> str | list[ContentBlock]:
+    """Récupère le document n° `no` (voir documents(cours)) et renvoie son texte (PDF) ou ses infos.
+    Avec `fichier=True` : joint aussi le fichier lui-même (PDF, Word…, max 10 Mo), comme une pièce jointe
+    que l'utilisateur t'aurait envoyée (ex. pour lui afficher le document ou voir les figures)."""
     async def go():
         p = await lea("Documents de cours")
         links = await course_docs(p, cours)
@@ -302,6 +307,15 @@ async def document_lire(cours: str, no: int) -> str:
         r = await p.context.request.get(href)
         ctype = r.headers.get("content-type", "")
         data = await r.body()
+        if fichier and "html" not in ctype:
+            if len(data) > 10_000_000:
+                return f"Fichier trop gros pour être joint ({len(data) // 1_000_000} Mo). Relance sans fichier=True pour son texte."
+            nom = (re.findall(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', r.headers.get("content-disposition", "")) or [f"document-{no}"])[0]
+            nom = unquote(nom)
+            mime = ctype.split(";")[0].strip() or "application/octet-stream"
+            return [TextContent(type="text", text=f"Fichier joint : {nom} ({mime}, {len(data) // 1024} Ko)."),
+                    EmbeddedResource(type="resource", resource=BlobResourceContents(
+                        uri=f"omnivox://documents/{quote(nom)}", mimeType=mime, blob=base64.b64encode(data).decode()))]
         if "pdf" in ctype or data[:4] == b"%PDF":
             text = "\n".join(pg.extract_text() or "" for pg in PdfReader(io.BytesIO(data)).pages)
             return clean(text) or "PDF sans texte extractible (probablement scanné)."

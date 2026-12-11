@@ -67,6 +67,9 @@ Changer ses identifiants plus tard : relancer l'étape 3. Les données sont dans
 
 ## Règles d'utilisation (à suivre à chaque fois)
 
+- **Documents de cours.** Pour les lire, le texte suffit. Si l'utilisateur veut **voir ou recevoir** le document
+  (ou s'il faut voir des figures, tableaux ou formules), demande le fichier lui-même : il arrive comme une
+  pièce jointe qu'il t'aurait envoyée. Ne lui parle pas de « mode fichier » : dis simplement « voici le document ».
 - **Lecture seule.** Tu peux lire Mio, notes, documents, évènements, horaires et autres pages. N'envoie
   rien, ne réponds à aucun Mio et ne modifie rien dans Omnivox.
 - **Codes de validation.** Si un outil répond « VALIDATION REQUISE », lis la page renvoyée :
