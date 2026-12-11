@@ -36,7 +36,8 @@ mcp = MCPServer(
         "et autres pages. Si un outil répond VALIDATION REQUISE : demande à l'utilisateur le code reçu (courriel, "
         "texto ou application) puis appelle omnivox_code_validation ; ou, si la page affiche un nombre à entrer "
         "dans une application, donne-le-lui dans ton message et relance l'outil quand il a approuvé. Ne devine "
-        "jamais un code. L'utilisateur n'est pas informaticien : parle en français simple, sans jargon (pas de "
+        "jamais un code. Pour envoyer, montrer ou télécharger un document de cours : document_lire avec "
+        "fichier=True (le fichier est enregistré dans Téléchargements > Omnivox). L'utilisateur n'est pas informaticien : parle en français simple, sans jargon (pas de "
         "noms d'outils, de fichiers, de commandes ni de messages d'erreur bruts)."),
 )
 _lock = asyncio.Lock()
@@ -298,8 +299,9 @@ async def documents(cours: str | None = None) -> str | list[dict]:
 @mcp.tool()
 async def document_lire(cours: str, no: int, fichier: bool = False) -> str | list[ContentBlock]:
     """Récupère le document n° `no` (voir documents(cours)) et renvoie son texte (PDF) ou ses infos.
-    Avec `fichier=True` : joint aussi le fichier lui-même (PDF, Word…, max 10 Mo), comme une pièce jointe
-    que l'utilisateur t'aurait envoyée (ex. pour lui afficher le document ou voir les figures)."""
+    Quand l'utilisateur demande de lui ENVOYER, MONTRER, DONNER ou TÉLÉCHARGER un document : `fichier=True`.
+    Le fichier est alors enregistré dans son dossier Téléchargements > Omnivox et joint à la réponse
+    (PDF, Word…, joint jusqu'à 10 Mo). Aussi utile pour voir des figures, tableaux ou formules."""
     async def go():
         p = await lea("Documents de cours")
         links = await course_docs(p, cours)
@@ -308,12 +310,20 @@ async def document_lire(cours: str, no: int, fichier: bool = False) -> str | lis
         ctype = r.headers.get("content-type", "")
         data = await r.body()
         if fichier and "html" not in ctype:
-            if len(data) > 10_000_000:
-                return f"Fichier trop gros pour être joint ({len(data) // 1_000_000} Mo). Relance sans fichier=True pour son texte."
             nom = (re.findall(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', r.headers.get("content-disposition", "")) or [f"document-{no}"])[0]
-            nom = unquote(nom)
+            nom = re.sub(r'[\\/:*?"<>|]', "_", os.path.basename(unquote(nom))).strip() or f"document-{no}"
+            # Copie dans Téléchargements : certains clients (ex. Codex) reçoivent la pièce jointe sans l'afficher
+            dossier = os.path.join(os.path.expanduser("~"), "Downloads", "Omnivox")
+            os.makedirs(dossier, exist_ok=True)
+            chemin = os.path.join(dossier, nom)
+            with open(chemin, "wb") as fh:
+                fh.write(data)
+            info = (f"Fichier enregistré sur l'ordinateur de l'utilisateur : {chemin} (dossier Téléchargements > Omnivox). "
+                    "Dis-lui où le trouver ; tu peux aussi l'ouvrir pour lui.")
+            if len(data) > 10_000_000:
+                return info + f" Trop gros ({len(data) // 1_000_000} Mo) pour être joint à cette réponse."
             mime = ctype.split(";")[0].strip() or "application/octet-stream"
-            return [TextContent(type="text", text=f"Fichier joint : {nom} ({mime}, {len(data) // 1024} Ko)."),
+            return [TextContent(type="text", text=f"{info} Fichier aussi joint : {nom} ({mime}, {len(data) // 1024} Ko)."),
                     EmbeddedResource(type="resource", resource=BlobResourceContents(
                         uri=f"omnivox://documents/{quote(nom)}", mimeType=mime, blob=base64.b64encode(data).decode()))]
         if "pdf" in ctype or data[:4] == b"%PDF":
