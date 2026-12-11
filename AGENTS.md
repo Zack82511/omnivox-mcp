@@ -16,7 +16,7 @@ simple, avec des phrases courtes.
 - **Dis ce que ça fait pour lui**, pas comment ça marche. Exemples :
   - au lieu de « je vais cloner le dépôt et installer mcp et playwright » →
     « Je vais installer l'outil sur ton ordinateur. Ça prend quelques minutes. »
-  - au lieu de « config enregistrée dans ~/.omnivox-etudiant/config.json » →
+  - au lieu de « config enregistrée dans ~/.omnivox-mcp/config.json » →
     « C'est enregistré. Tes mots de passe restent sur ton ordinateur. »
   - au lieu de « lance notes puis mio_liste » →
     « Ouvre une nouvelle conversation et demande-moi par exemple : quelles sont mes notes ? »
@@ -52,8 +52,8 @@ simple, avec des phrases courtes.
    `CONFIGURATION ENREGISTRÉE` (la commande se termine alors). Ne lis jamais et ne répète jamais les mots de
    passe ; ne les demande pas dans le chat : ils passent seulement par cette page.
 4. **Enregistrer le serveur MCP** dans le client de l'utilisateur (chemins absolus) :
-   - Claude Code : `claude mcp add --scope user omnivox-etudiant -- "<DOSSIER>/.venv/bin/python" "<DOSSIER>/server.py"`
-   - Codex : `codex mcp add omnivox-etudiant -- "<DOSSIER>/.venv/bin/python" "<DOSSIER>/server.py"`
+   - Claude Code : `claude mcp add --scope user omnivox -- "<DOSSIER>/.venv/bin/python" "<DOSSIER>/server.py"`
+   - Codex : `codex mcp add omnivox -- "<DOSSIER>/.venv/bin/python" "<DOSSIER>/server.py"`
    - Autre client : donne la commande `"<DOSSIER>/.venv/bin/python" "<DOSSIER>/server.py"` (transport stdio).
 5. **Fin de l'installation.** Dis à l'utilisateur, en mots simples : « C'est installé ! Ouvre une nouvelle
    conversation (ou redémarre l'application), puis demande-moi par exemple : quelles sont mes notes ? ou
@@ -62,7 +62,7 @@ simple, avec des phrases courtes.
 6. **Premier usage** (dans la nouvelle conversation) : la première connexion déclenche souvent une
    **validation Omnivox** (voir les règles plus bas).
 
-Changer ses identifiants plus tard : relancer l'étape 3. Les données sont dans `~/.omnivox-etudiant/`
+Changer ses identifiants plus tard : relancer l'étape 3. Les données sont dans `~/.omnivox-mcp/`
 (config, cookies et « appareil de confiance » Omnivox) ; ne supprime pas ce dossier sans le demander.
 
 ## Règles d'utilisation (à suivre à chaque fois)

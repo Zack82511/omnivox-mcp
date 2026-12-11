@@ -13,7 +13,7 @@ from mcp.types import BlobResourceContents, ContentBlock, EmbeddedResource, Text
 from playwright.async_api import async_playwright
 from pypdf import PdfReader
 
-DATA = os.environ.get("OMNIVOX_ETUDIANT_DATA", os.path.join(os.path.expanduser("~"), ".omnivox-etudiant"))
+DATA = os.environ.get("OMNIVOX_MCP_DATA", os.path.join(os.path.expanduser("~"), ".omnivox-mcp"))
 CONFIG = os.path.join(DATA, "config.json")
 PAS_CONFIGURE = ("Pas encore configuré. Lance `python configurer.py` dans le dossier du projet (avec le Python de "
                  "son .venv) : une page web s'ouvre où l'utilisateur entre ses identifiants Omnivox.")
@@ -30,7 +30,7 @@ PASSWORD = _cfg.get("omnivox_pass")
 MIO = BASE + "/WebApplication/Module.MIOE/Commun/Message/"
 
 mcp = MCPServer(
-    "omnivox-etudiant",
+    "omnivox",
     instructions=(
         "Accès en lecture au compte Omnivox (cégep) de l'utilisateur : Mio, notes, documents, évènements, horaires "
         "et autres pages. Si un outil répond VALIDATION REQUISE : demande à l'utilisateur le code reçu (courriel, "

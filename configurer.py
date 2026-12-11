@@ -1,5 +1,5 @@
 """Page web locale pour entrer ses identifiants Omnivox. Ouvre le navigateur, attend l'envoi du formulaire,
-enregistre ~/.omnivox-etudiant/config.json (lisible par toi seul), puis s'arrête."""
+enregistre ~/.omnivox-mcp/config.json (lisible par toi seul), puis s'arrête."""
 import html
 import json
 import re
@@ -10,7 +10,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-DATA = os.environ.get("OMNIVOX_ETUDIANT_DATA", os.path.join(os.path.expanduser("~"), ".omnivox-etudiant"))
+DATA = os.environ.get("OMNIVOX_MCP_DATA", os.path.join(os.path.expanduser("~"), ".omnivox-mcp"))
 CONFIG = os.path.join(DATA, "config.json")
 TOKEN = secrets.token_urlsafe(16)  # seule la page ouverte par ce script peut envoyer le formulaire
 CHAMPS = ["omnivox_url", "omnivox_user", "omnivox_pass"]
