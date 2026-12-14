@@ -5,6 +5,11 @@ d'examens… Elle lit seulement : elle n'envoie rien et ne modifie rien.
 
 ## Installation (quelques minutes, sans terminal)
 
+**Rien à installer d'avance :** pas besoin de Python ni de connaissances techniques. L'IA installe elle-même
+tout ce qu'il faut, dans ton dossier personnel, sans mot de passe administrateur (Mac ou Windows). Il te faut
+seulement **Claude Code** ou **Codex** sur ton ordinateur (application de bureau ou terminal, pas la version web
+dans le navigateur, qui n'a pas accès à ton ordinateur).
+
 1. Ouvre **Claude Code** ou **Codex**.
 2. Colle ce message :
    > Installe ce projet pour moi en suivant son AGENTS.md : https://github.com/Zack82511/omnivox-mcp
