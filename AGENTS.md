@@ -31,22 +31,30 @@ simple, avec des phrases courtes.
 
 `<DOSSIER>` = chemin absolu de ce projet.
 
-**Sous Windows** (PowerShell) :
-- remplace `python3` par `py -3` : sous Windows, `python3` ouvre souvent le Microsoft Store au lieu de Python ;
-- remplace `.venv/bin/python` par `.venv\Scripts\python.exe`, aussi dans les commandes `mcp add` ;
-- si `git` n'est pas installé, télécharge et décompresse le projet sans lui :
-  `Invoke-WebRequest https://github.com/Zack82511/omnivox-mcp/archive/refs/heads/main.zip -OutFile p.zip; Expand-Archive p.zip $HOME; Rename-Item $HOME\omnivox-mcp-main omnivox-mcp` ;
-  la mise à jour se fait alors de la même façon, en gardant le dossier `.venv`.
+**Sous Windows** (PowerShell) : remplace `.venv/bin/python` par `.venv\Scripts\python.exe` partout, aussi dans
+les commandes `mcp add`. Si `git` n'est pas installé, télécharge et décompresse le projet sans lui :
+`Invoke-WebRequest https://github.com/Zack82511/omnivox-mcp/archive/refs/heads/main.zip -OutFile p.zip; Expand-Archive p.zip $HOME; Rename-Item $HOME\omnivox-mcp-main omnivox-mcp`
+(la mise à jour se fait alors de la même façon, en gardant le dossier `.venv`).
 
-1. **Python 3.10 ou plus.** `python3 --version` (Windows : `py -3 --version`). S'il manque ou est trop
-   vieux, dis à l'utilisateur de l'installer depuis https://www.python.org/downloads/ (Windows : cocher
-   « Add python.exe to PATH »), puis réessaie.
-2. **Environnement et dépendances**, dans `<DOSSIER>` :
+1. **Python : ne demande pas à l'utilisateur de l'installer.** Utilise **uv**, qui fournit son propre Python au
+   projet, sans mot de passe administrateur, sans toucher au reste de l'ordinateur (même s'il a déjà un vieux
+   Python). Vérifie s'il est là : `uv --version`. Sinon, installe-le (dans le dossier de l'utilisateur) :
+   - Mac / Linux : `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows : `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+   Le terminal ouvert ne le trouve pas encore : appelle-le par son chemin complet, `~/.local/bin/uv`
+   (Windows : `$HOME\.local\bin\uv.exe`). Dis simplement à l'utilisateur : « J'installe ce qu'il faut pour
+   faire marcher l'outil. » Si l'installation de uv échoue (pas d'accès au site, ordinateur verrouillé), alors
+   seulement demande-lui d'installer Python depuis https://www.python.org/downloads/ (Windows : cocher
+   « Add python.exe to PATH ») et utilise `python3 -m venv .venv` (Windows : `py -3 -m venv .venv`) puis
+   `.venv/bin/python -m pip install -r requirements.txt` à la place des deux premières commandes de l'étape 2.
+2. **Environnement et dépendances**, dans `<DOSSIER>` (`uv` = son chemin complet si besoin) :
    ```
-   python3 -m venv .venv
-   .venv/bin/python -m pip install -r requirements.txt
+   uv venv --python 3.12 .venv
+   uv pip install --python .venv -r requirements.txt
    .venv/bin/python -m playwright install chromium
    ```
+   La première commande télécharge Python 3.12 si besoin (quelques secondes).
    **C'est normal que la dernière commande soit lente.** Les paquets Python s'installent en quelques
    secondes, mais Chromium est un navigateur complet (environ 100 à 150 Mo) : son téléchargement peut
    prendre plusieurs minutes, sans rien afficher pendant un moment. Ce n'est pas un blocage : donne-lui un
@@ -74,7 +82,7 @@ Changer ses identifiants plus tard : relancer l'étape 3. Les données sont dans
 
 ## Mise à jour (si l'utilisateur demande de mettre l'outil à jour)
 
-Dans `<DOSSIER>` : `git pull`, puis `.venv/bin/python -m pip install -r requirements.txt`. Dis ensuite à
+Dans `<DOSSIER>` : `git pull`, puis `uv pip install --python .venv -r requirements.txt`. Dis ensuite à
 l'utilisateur : « C'est à jour ! Ouvre une nouvelle conversation (ou redémarre l'application) pour en profiter. »
 Ses identifiants et sa connexion Omnivox sont gardés.
 
